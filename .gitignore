@@ -1,0 +1,24 @@
+.gradle/
+build/
+.idea/
+*.iml
+out/
+.env
+*.pem
+
+# Local debug outputs and credentials
+.vscode/
+*.log
+.env.*
+!.env.example
+!.env.sample
+*.mv.db
+*.trace.db
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.p12
+*.jks

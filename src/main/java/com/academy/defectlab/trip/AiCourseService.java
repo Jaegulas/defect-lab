@@ -1,0 +1,36 @@
+package com.academy.defectlab.trip;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class AiCourseService {
+
+    private final AiPlanner aiPlanner;
+    private final PlaceRepository placeRepository;
+
+    public List<PlaceView> recommend(String request) {
+        // TripController.aiCourse()에서 호출 → AI가 고른 관광지 목록을 리턴
+        List<Long> ids = aiPlanner.recommendPlaceIds(request);
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        Map<Long, PlaceView> placesById = new HashMap<>();
+        for (Place place : placeRepository.findAllById(ids)) {
+            placesById.put(place.getId(), new PlaceView(place.getId(), place.getName(), place.getArea()));
+        }
+        return ids.stream()
+                .map(placesById::get)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+}
