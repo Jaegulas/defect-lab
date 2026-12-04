@@ -46,4 +46,26 @@ class AiCourseLookupTest {
         assertThat(recommend(ids)).extracting(PlaceView::name)
                 .containsExactly("해운대", "광안리", "해운대");
     }
+
+    @Test
+    void missingPlaceIsSkippedWithoutChangingRemainingRoute() {
+        List<Long> ids = List.of(7L, 99L, 3L, 7L);
+        List<Place> found = List.of(place(3, "광안리"), place(7, "해운대"));
+        when(places.findAllById(ids)).thenReturn(found);
+
+        assertThat(recommend(ids)).extracting(PlaceView::name)
+                .containsExactly("해운대", "광안리", "해운대");
+        verify(places).findAllById(ids);
+        verifyNoMoreInteractions(places);
+    }
+
+    @Test
+    void noMatchingPlacesReturnsEmptyRouteAfterOneLookup() {
+        List<Long> ids = List.of(98L, 99L);
+        when(places.findAllById(ids)).thenReturn(List.of());
+
+        assertThat(recommend(ids)).isEmpty();
+        verify(places).findAllById(ids);
+        verifyNoMoreInteractions(places);
+    }
 }
