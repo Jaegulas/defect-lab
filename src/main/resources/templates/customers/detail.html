@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>고객 상세</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container py-4">
+  <a th:href="@{/customers}" class="small">← 고객 목록</a>
+  <h1 class="h4 mt-2" th:text="${customer.name}">고객 이름</h1>
+  <!-- ${customer}: CustomerController.detail()이 model.addAttribute("customer", ...)로 담은 CustomerView -->
+  <dl class="row">
+    <dt class="col-3">매장</dt><dd class="col-9" th:text="${customer.shopName}">매장</dd>
+    <dt class="col-3">전화번호</dt><dd class="col-9" th:text="${customer.phone}">전화번호</dd>
+    <dt class="col-3">포인트</dt><dd class="col-9" th:text="${customer.point}">0</dd>
+  </dl>
+  <p class="text-muted small">주소창의 고객 번호를 다른 숫자로 바꿔 보세요. 다른 매장 고객이 보이면 결함입니다.</p>
+</body>
+</html>

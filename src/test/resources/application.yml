@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    # 테스트 전용 DB (실습 DB와 분리)
+    url: jdbc:mysql://localhost:3306/defectlab_test?serverTimezone=Asia/Seoul&rewriteBatchedStatements=true
+    username: ${DB_USERNAME:lab}
+    password: ${DB_PASSWORD:lab1234}
+  jpa:
+    hibernate:
+      ddl-auto: create
+    properties:
+      hibernate:
+        # 테스트에서 SQL 실행 횟수를 세기 위해 통계를 켠다
+        generate_statistics: true
+    open-in-view: false
+
+logging:
+  level:
+    org.hibernate.SQL: warn
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: warn
+
+app:
+  weather:
+    url: http://localhost:65535/not-used
+  seed:
+    enabled: false
