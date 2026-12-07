@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test; // 해당 메서드가 테스트 메서드임
 import org.springframework.beans.factory.annotation.Autowired; // 스프링 컨테이너에 등록된 객체를 자동으로 주입받기 위한 애너테이션입니다.
 import org.springframework.boot.test.context.SpringBootTest; // 테스트에서도 스프링 부트 애플리케이션 컨텍스트를 실제로 구성하도록 하는 애너테이션입니다.
 import org.springframework.jdbc.core.JdbcTemplate; // SQL을 직접 실행할 수 있도록 스프링이 제공하는 JDBC 도구입니다.
+import org.springframework.transaction.PlatformTransactionManager; // 테스트 안에서 트랜잭션을 직접 열기 위한 트랜잭션 매니저입니다.
+import org.springframework.transaction.support.TransactionTemplate; // 코드 블록 하나를 트랜잭션 안에서 실행하게 해 주는 도우미입니다.
 
 import java.util.List; // 여러 객체를 순서대로 저장하는 자바 컬렉션인 List를 사용하기 위해 가져옵니다.
 
@@ -43,6 +45,9 @@ class Mission1_StoreQueryCountTest { // 클래스 선언입니다. 맛집 목록
 
     @Autowired // JdbcTemplate Bean을 자동으로 주입받습니다.
     JdbcTemplate jdbcTemplate; // 테스트 시작 전 SQL로 테이블 데이터를 정리하는 DbCleaner에 전달합니다.
+
+    @Autowired // 트랜잭션 매니저 Bean을 주입받습니다.
+    PlatformTransactionManager transactionManager; // 비교 테스트에서 지연 로딩이 동작하도록 트랜잭션을 열 때 사용합니다.
 
     @BeforeEach // 아래 setUp() 메서드를 각각의 @Test 메서드 실행 직전에 한 번씩 실행합니다.
     void setUp() { // 테스트 데이터 준비 메서드입니다. 반환값이 없으므로 void이며, 메서드 이름은 setUp입니다.
@@ -80,4 +85,55 @@ class Mission1_StoreQueryCountTest { // 클래스 선언입니다. 맛집 목록
         assertThat(sqlCount).as("맛집 목록 조회에 실행된 SQL 수").isEqualTo(1L); // SQL 준비문 실행 횟수가 정확히 1인지 검증합니다. as(...)는 실패했을 때 표시할 설명을 지정합니다.
         // 주의: 이 검증은 '서비스 호출 중 Hibernate가 집계한 PreparedStatement 수'를 확인합니다. DB 드라이버 내부 동작이나 Hibernate 통계 설정에 따라 해석 범위가 달라질 수 있습니다.
     } // 맛집 목록 조회 테스트 메서드가 끝납니다.
+
+    // ===== 2026-12-07 추가: 경계값 확인 =====
+    @Test
+    void 리뷰가_없는_맛집도_리뷰수_0으로_SQL_1번에_조회한다() {
+        // 입력: setUp의 맛집 50곳(리뷰 3건씩) + 리뷰가 하나도 없는 맛집 1곳
+        Store empty = storeRepository.save(new Store("리뷰 없는 맛집", "수영구"));
+
+        Statistics stats = emf.unwrap(SessionFactory.class).getStatistics();
+        stats.clear(); // 위의 저장 SQL은 빼고, 목록 조회 SQL만 센다
+
+        List<StoreListDto> list = storeService.findStoreList();
+
+        long sqlCount = stats.getPrepareStatementCount();
+        StoreListDto last = list.get(list.size() - 1); // order by s.id 이므로 마지막이 방금 저장한 맛집
+        System.out.println("[측정] 맛집 51개(리뷰 0건 1곳 포함) 조회 SQL 수 = " + sqlCount
+                + ", 마지막 맛집 = " + last.name() + ", 리뷰 수 = " + last.reviewCount());
+
+        assertThat(list).hasSize(51); // inner join이었다면 리뷰 없는 맛집이 빠져 50이 된다
+        assertThat(last.id()).isEqualTo(empty.getId());
+        assertThat(last.reviewCount()).isEqualTo(0L); // count(r)는 null 행을 세지 않으므로 0
+        assertThat(sqlCount).isEqualTo(1L);
+    }
+
+    // ===== 2026-12-07 추가: 비교용(제품 코드는 건드리지 않음) =====
+    @Test
+    void 비교_엔티티를_조회해_리뷰를_꺼내면_맛집_수만큼_SQL이_추가된다() {
+        // 같은 데이터(맛집 50, 리뷰 150)를 'findAll + getReviews().size()' 방식으로 읽으면 SQL이 몇 번인지 잰다
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        tx.setReadOnly(true);
+
+        Statistics stats = emf.unwrap(SessionFactory.class).getStatistics();
+        stats.clear();
+
+        long totalReviews = tx.execute(status -> {
+            List<Store> stores = storeRepository.findAll(); // SQL 1번: select ... from store
+            long sum = 0;
+            for (Store s : stores) {
+                sum += s.getReviews().size(); // LAZY 컬렉션 초기화 → 맛집마다 select ... from review where store_id=?
+            }
+            return sum;
+        });
+
+        long sqlCount = stats.getPrepareStatementCount();
+        long collectionLoads = stats.getCollectionLoadCount();
+        System.out.println("[측정] 비교 방식 SQL 수 = " + sqlCount + ", 컬렉션 로딩 수 = " + collectionLoads
+                + ", 리뷰 합계 = " + totalReviews);
+
+        assertThat(totalReviews).isEqualTo(150L); // 결과 값은 같다
+        assertThat(collectionLoads).isEqualTo(50L); // 맛집 50곳의 reviews 컬렉션이 각각 따로 로딩됨
+        assertThat(sqlCount).isEqualTo(1L + 50L); // 1(맛집 목록) + N(맛집별 리뷰) = N+1
+    }
 } // Mission1_StoreQueryCountTest 클래스의 끝입니다.
