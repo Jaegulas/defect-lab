@@ -11,16 +11,21 @@ import org.springframework.beans.factory.annotation.Autowired; // 스프링 빈 
 import org.springframework.boot.test.context.SpringBootTest; // 통합 테스트 환경 구성 애너테이션입니다.
 import org.springframework.jdbc.core.JdbcTemplate; // 직접 SQL을 통한 DB 초기화용 클래스입니다.
 
+import jakarta.persistence.EntityManagerFactory; // Hibernate 통계(SQL 수)에 접근하기 위해 사용합니다.
+import org.hibernate.SessionFactory; // JPA 뒤의 Hibernate 구현을 꺼낼 때 사용합니다.
+import org.hibernate.stat.Statistics; // 실행된 SQL 준비문 수를 셉니다.
 import java.util.concurrent.CountDownLatch; // 스레드 간 실행 시점을 동기화하기 위한 래치 클래스입니다.
 import java.util.concurrent.ExecutorService; // 비동기 멀티스레드 관리를 위한 인터페이스입니다.
 import java.util.concurrent.Executors; // 스레드 풀 생성 유틸리티 클래스입니다.
 import java.util.concurrent.atomic.AtomicInteger; // 원자성이 보장되는 정수형 클래스입니다.
 
 import static org.assertj.core.api.Assertions.assertThat; // AssertJ 검증 메서드 임포트입니다.
+import static org.assertj.core.api.Assertions.assertThatThrownBy; // 예외 발생과 메시지를 검증합니다.
 
 @SpringBootTest // 통합 테스트용 스프링 부트 컨텍스트를 로드합니다.
 class Mission5_CouponConcurrencyTest { // 동일한 단일 쿠폰에 대한 동시 사용 요청 시 중복 사용 방지(동시성 제어) 테스트 클래스입니다.
 
+    @Autowired EntityManagerFactory emf; // 2026-12-08 추가: 쿠폰 1번 사용에 실행되는 SQL 수 측정용
     @Autowired CouponService couponService; // 쿠폰 사용 로직을 실행할 서비스 객체를 주입받습니다.
     @Autowired CouponRepository couponRepository; // 쿠폰 조회 및 상태 검증을 위한 리포지토리입니다.
     @Autowired CustomerRepository customerRepository; // 고객 데이터 준비용 리포지토리입니다.
@@ -61,4 +66,40 @@ class Mission5_CouponConcurrencyTest { // 동일한 단일 쿠폰에 대한 동�
         assertThat(success.get()).as("쿠폰 사용 성공 횟수").isEqualTo(1); // 동시에 10번 요청해도 쿠폰 사용 성공 횟수는 정확히 1회여야 함을 검증합니다.
         assertThat(couponRepository.findById(couponId).orElseThrow().isUsed()).isTrue(); // DB 상에서 해당 쿠폰의 상태가 사용 완료(isUsed == true) 상태로 변경되었는지 검증합니다.
     } // 테스트 메서드 끝
+
+    // ===== 2026-12-08 추가: 단일 요청 회귀 테스트 =====
+    @Test
+    void 이미_사용한_쿠폰을_다시_쓰면_예외가_난다() {
+        Customer customer = customerRepository.save(new Customer("쿠폰고객2", "010-0000-0004", 0));
+        Long couponId = couponRepository.save(new Coupon("케이크 1조각 무료", customer)).getId();
+
+        couponService.use(couponId); // 첫 사용은 성공
+
+        assertThatThrownBy(() -> couponService.use(couponId)) // 두 번째 사용은 거절
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("이미 사용한 쿠폰입니다");
+        assertThat(couponRepository.findById(couponId).orElseThrow().isUsed()).isTrue();
+    }
+
+    @Test
+    void 없는_쿠폰을_쓰면_예외가_난다() {
+        assertThatThrownBy(() -> couponService.use(999_999L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("쿠폰이 없습니다");
+    }
+
+    @Test
+    void 쿠폰_1번_사용에_실행되는_SQL_수를_측정한다() {
+        Customer customer = customerRepository.save(new Customer("쿠폰고객3", "010-0000-0005", 0));
+        Long couponId = couponRepository.save(new Coupon("쿠키 1개 무료", customer)).getId();
+
+        Statistics stats = emf.unwrap(SessionFactory.class).getStatistics();
+        stats.clear(); // 저장 SQL은 빼고 use() 한 번만 센다
+        couponService.use(couponId);
+        long sqlCount = stats.getPrepareStatementCount();
+        System.out.println("[측정] 쿠폰 1번 사용(성공) 실행 SQL 수 = " + sqlCount);
+
+        assertThat(couponRepository.findById(couponId).orElseThrow().isUsed()).isTrue();
+        // SQL 수는 수정 전후 비교용으로 출력만 한다(결함 판정 기준이 아님)
+    }
 } // Mission5_CouponConcurrencyTest 클래스 끝
