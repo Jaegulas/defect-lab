@@ -66,4 +66,27 @@ class Mission6_CustomerSecurityTest { // 고객 개인정보 마스킹 및 타 �
                 .andExpect(status().isOk()) // 정상 HTTP 200 OK 응답 확인
                 .andExpect(content().string(containsString("서면손님"))); // 응답 내용에 정상적으로 고객명이 포함되어 출력되는지 검증
     } // 테스트 끝
+
+    // ===== 2026-12-09 추가 =====
+    @Test // 상세 화면에서도 원본 전화번호가 나가지 않는지 검증
+    void 상세_화면도_전화번호를_가려서_보여준다() throws Exception {
+        mockMvc.perform(get("/customers/{id}", seomyeonCustomerId).with(user("user2@test.com")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("010-1234-5678"))))
+                .andExpect(content().string(containsString("010-****-5678")));
+    }
+
+    @Test // 없는 고객 번호도 다른 매장 고객과 똑같이 403 → 번호가 존재하는지 알 수 없게 한다
+    void 없는_고객_번호도_403으로_막는다() throws Exception {
+        mockMvc.perform(get("/customers/{id}", 999_999L).with(user("user2@test.com")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test // 기존 정상 동작 회귀: 목록에는 내 매장 고객만 나온다
+    void 고객_목록에는_우리_매장_고객만_나온다() throws Exception {
+        mockMvc.perform(get("/customers").with(user("user2@test.com")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("서면손님")))
+                .andExpect(content().string(not(containsString("해운대손님"))));
+    }
 } // Mission6_CustomerSecurityTest 클래스 끝
