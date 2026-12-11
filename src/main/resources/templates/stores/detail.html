@@ -26,8 +26,9 @@
     <li class="list-group-item" th:each="r : ${reviews}">
       <!-- th:each: StoreController.detail()이 담은 List<ReviewView>를 r 로 반복 -->
       <div class="small text-muted" th:text="|${r.writerNickname} · ★${r.rating}|">작성자 · 별점</div>
-      <div th:utext="${r.content}">리뷰 내용</div>
-      <!-- th:utext: r.content() 값을 HTML로 해석해서 그대로 출력한다 -->
+      <div th:text="${r.content}">리뷰 내용</div>
+      <!-- th:text: r.content() 값의 <, >, &, " 를 &lt; 등으로 바꿔 글자로만 출력한다 (XSS 방지)
+           기존 th:utext는 HTML로 해석해 그대로 출력해서, 리뷰에 넣은 <script>가 실행됐다 -->
       <a th:if="${r.writerId == loginMemberId}"
          th:href="@{/reviews/{id}/edit(id=${r.id})}" class="small">수정</a>
       <!-- th:if: 리뷰 작성자 id와 컨트롤러가 담은 loginMemberId가 같을 때만 수정 링크를 그린다 -->
