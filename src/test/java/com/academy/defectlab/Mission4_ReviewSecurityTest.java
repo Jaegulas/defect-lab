@@ -83,4 +83,34 @@ class Mission4_ReviewSecurityTest { // 리뷰 기능에 관한 권한 검증(IDO
                 .andExpect(content().string(not(containsString("<script>alert(")))) // 응답 HTML 본문에 날것 그대로의 <script> 태그가 포함되어 있지 않음을 확인합니다.
                 .andExpect(content().string(containsString("&lt;script&gt;"))); // HTML Entity로 치환되어(&lt;script&gt;) 안전하게 이스케이프 처리되었는지 검증합니다.
     } // 테스트 끝
+
+    // ===== 2026-12-11 추가 =====
+    @Test // 수정 화면(GET)도 작성자만 열 수 있어야 한다. 화면이 열리면 남의 리뷰 원문과 수정 폼이 노출된다
+    void 남의_리뷰_수정_화면도_열_수_없다_IDOR() throws Exception {
+        mockMvc.perform(get("/reviews/{id}/edit", user1ReviewId).with(user("user2@test.com")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test // 없는 리뷰 번호도 남의 리뷰와 똑같이 403 → 번호가 존재하는지 알 수 없게 한다
+    void 없는_리뷰를_수정하려_하면_403으로_막는다() throws Exception {
+        mockMvc.perform(post("/reviews/{id}/edit", 999_999L)
+                        .param("content", "아무 내용")
+                        .with(user("user1@test.com"))
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test // 수정 기능으로 넣은 HTML도 맛집 상세 화면에서 글자로만 출력되어야 한다(저장형 XSS 경로 2)
+    void 수정으로_넣은_태그도_글자로만_출력된다_XSS() throws Exception {
+        mockMvc.perform(post("/reviews/{id}/edit", user1ReviewId)
+                        .param("content", "<img src=x onerror=alert(1)>")
+                        .with(user("user1@test.com"))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        mockMvc.perform(get("/stores/{id}", storeId).with(user("user2@test.com")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("<img src=x"))))
+                .andExpect(content().string(containsString("&lt;img src=x onerror=alert(1)&gt;")));
+    }
 } // Mission4_ReviewSecurityTest 클래스 끝
