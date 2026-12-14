@@ -61,4 +61,40 @@ class Mission9_WeatherTimeoutTest { // 외부 API 서비스의 응답 지연(타
         assertThat(elapsed).as("걸린 시간(ms)").isLessThan(2000L); // 외부 서버 응답은 5초가 걸리지만, 시스템 타임아웃 설정에 의해 2000ms(2초) 미만으로 빠르게 포기하고 리턴되었는지 검증
         assertThat(weather).isEqualTo("날씨 정보를 불러오지 못했습니다"); // 외부 서버 타임아웃 발생 시 지정된 Fallback(예외 대체) 메시지가 반환되었는지 검증
     } // 테스트 끝
+
+    @Test // 타임아웃을 넣은 뒤에도 정상(빠른) 응답은 그대로 보여 주는지 확인
+    void 외부_API가_빠르면_날씨_문장을_그대로_보여준다() throws IOException {
+        // given: 바로 응답하는 가짜 서버 (/fast 경로)
+        slowServer.createContext("/fast", exchange -> {
+            byte[] body = "흐림 18℃".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "text/plain; charset=UTF-8");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        WeatherService fastWeather = new WeatherService("http://localhost:" + slowServer.getAddress().getPort() + "/fast");
+
+        // when
+        String weather = fastWeather.today();
+
+        // then: 안내 문구가 아니라 원래 날씨 문장
+        assertThat(weather).isEqualTo("흐림 18℃");
+    } // 테스트 끝
+
+    @Test // 외부 서버가 아예 꺼져 있을 때(연결 거부)도 화면이 500으로 깨지지 않는지 확인
+    void 외부_API가_꺼져_있어도_안내_문구를_보여준다() throws IOException {
+        // given: 비어 있는 포트를 하나 잡았다가 바로 닫아서 '아무도 듣지 않는 주소'를 만든다
+        int closedPort;
+        try (java.net.ServerSocket s = new java.net.ServerSocket(0)) {
+            closedPort = s.getLocalPort();
+        }
+        WeatherService downWeather = new WeatherService("http://localhost:" + closedPort + "/weather");
+
+        // when
+        String weather = downWeather.today();
+
+        // then
+        assertThat(weather).isEqualTo("날씨 정보를 불러오지 못했습니다");
+    } // 테스트 끝
 } // Mission9_WeatherTimeoutTest 클래스 끝

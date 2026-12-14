@@ -62,4 +62,17 @@ class Mission7_BookmarkConcurrencyTest { // 동일한 사용자가 같은 장소
         System.out.println("[측정] 같은 회원 북마크 30건 동시 요청 → bookmark 행 수 = " + rows + " (정상 1)"); // 실제 저장된 레코드 수 출력
         assertThat(rows).as("bookmark 테이블 행 수").isEqualTo(1L); // 동시 요청에도 불구하고 유니크 제약/동시성 제어에 의해 레코드가 정확히 1개만 존재하는지 검증
     } // 테스트 끝
+
+    @Test // 중복 방지가 '회원+관광지' 조합 단위인지 확인 (관광지 하나에 한 명만 북마크되는 과잉 차단이 아닌지)
+    void 다른_회원은_같은_관광지를_각자_북마크할_수_있다() { // given-when-then
+        // given: 같은 관광지를 북마크할 두 번째 회원
+        Long otherMemberId = memberRepository.save(new Member("trip2@test.com", "x", "여행자2")).getId();
+
+        // when: 두 회원이 같은 관광지를 차례로 북마크
+        bookmarkService.bookmark(placeId, memberId);
+        bookmarkService.bookmark(placeId, otherMemberId);
+
+        // then: 회원마다 1건씩, 총 2건이 저장된다
+        assertThat(bookmarkRepository.countByPlaceId(placeId)).as("bookmark 테이블 행 수").isEqualTo(2L);
+    } // 테스트 끝
 } // Mission7_BookmarkConcurrencyTest 클래스 끝
