@@ -1,0 +1,12 @@
+# GitHub Pages(Jekyll) 설정: docs/ 폴더가 블로그 사이트가 된다
+title: Jaegulas 디버깅 블로그
+description: Spring Boot 결함을 테스트로 재현하고 고친 기록 (문제 → 원인 → 해결 → 테스트)
+lang: ko
+url: "https://jaegulas.github.io"
+baseurl: "/defect-lab"
+theme: minima
+permalink: /:year/:month/:day/:title/
+timezone: Asia/Seoul
+github_username: Jaegulas
+show_excerpts: true
+header_pages: []

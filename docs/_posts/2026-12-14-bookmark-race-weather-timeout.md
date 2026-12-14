@@ -1,11 +1,13 @@
 ---
+layout: post
 title: "동시에 누른 북마크 10개, 5초 멈춘 화면: 경쟁 상태와 외부 API 타임아웃 잡기"
-source: defect-lab docs/debug/2026-12-14.md
-status: 초안 (사용자 검토 전)
+date: 2026-12-14 12:00:00 +0900
+categories: debugging
 tags: [Spring Boot, JPA, 동시성, 유니크 제약, RestClient, 타임아웃]
+source_log: debug/2026-12-14.md
 ---
 
-# 동시에 누른 북마크 10개, 5초 멈춘 화면
+
 
 > 한 줄 요약: **"확인하고 저장"은 동시에 오면 깨지고, 외부 API는 "기다리는 시간"을 정해 주지 않으면 우리 서비스까지 같이 멈춘다.** DB 유니크 제약과 타임아웃·대체 응답으로 두 결함을 고쳤다.
 
@@ -106,6 +108,3 @@ $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
 
 - HikariCP `maximum-pool-size`를 바꿔서 중복 행 수가 바뀌는지 확인해 "추정"을 "측정"으로 바꾸기
 - 날씨 결과를 짧게 캐시(예: Caffeine 1분)해서 외부 호출 자체를 줄이기
-
----
-<!-- 검토 메모(게시 전 지우기): 코드 링크와 실행 환경 문장은 원본 일지에서 그대로 가져왔어요. 수치는 일지에 적힌 값만 썼어요. -->
