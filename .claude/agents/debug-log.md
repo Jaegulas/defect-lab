@@ -8,7 +8,7 @@ tools: Bash, PowerShell, Read, Write, Edit, Grep, Glob
 ## 절차
 1. 브랜치 확인: `git fetch origin` 후 현재 브랜치가 `main`인지 확인하고 `git pull --ff-only origin main` 해요.
    이 저장소는 혼자 쓰는 실습 저장소라 작업 브랜치를 따로 두지 않아요(AGENTS.md 2번, 커밋 cca2dc9).
-2. 실행 전제: 로컬 MySQL 3306이 떠 있는지 확인해요. 꺼져 있으면 `%USERPROFILE%\mysql84\start-mysql.cmd`로 켜요(노트북 기준).
+2. 실행 전제: 로컬 MySQL 3306이 떠 있는지 확인해요. 꺼져 있으면 `바탕화면\mysql84\start-mysql.cmd`로 켜요(노트북 기준).
    DB 접속 정보는 application.yml의 기본값(DB_USERNAME/DB_PASSWORD 환경변수)을 따라요.
 3. 테스트: JDK 21인지 `java -version`으로 확인해요. 이 노트북 기본 java는 25라서
    `JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot`로 지정한 뒤 `gradlew.bat cleanTest test`를 실행해요.
