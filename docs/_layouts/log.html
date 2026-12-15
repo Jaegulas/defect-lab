@@ -1,0 +1,11 @@
+---
+layout: default
+---
+<article class="post">
+  <header class="post-header">
+    <a class="back" href="{{ '/' | relative_url }}#logs">← 디버깅 일지 목록</a>
+    <h1>{{ page.title }}</h1>
+    <div class="meta"><span class="badge">원본 일지</span><span><a href="{{ site.repo_url }}/blob/main/docs/{{ page.path }}">GitHub에서 보기</a></span></div>
+  </header>
+  <div class="post-body">{{ content }}</div>
+</article>

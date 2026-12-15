@@ -1,12 +1,21 @@
 # GitHub Pages(Jekyll) 설정: docs/ 폴더가 블로그 사이트가 된다
 title: Jaegulas 디버깅 블로그
-description: Spring Boot 결함을 테스트로 재현하고 고친 기록 (문제 → 원인 → 해결 → 테스트)
+description: Spring Boot 결함을 테스트로 재현하고 고친 기록 · 문제 → 원인 → 해결 → 테스트
+author: Jaegulas
 lang: ko
 url: "https://jaegulas.github.io"
 baseurl: "/defect-lab"
-theme: minima
 permalink: /:year/:month/:day/:title/
 timezone: Asia/Seoul
-github_username: Jaegulas
-show_excerpts: true
-header_pages: []
+repo_url: "https://github.com/Jaegulas/defect-lab"
+plugins:
+  - jekyll-seo-tag
+  - jekyll-feed
+  - jekyll-optional-front-matter   # 머리말 없는 debug/*.md도 페이지로 만든다 (GitHub Pages 기본)
+  - jekyll-titles-from-headings    # 그 페이지 제목은 첫 # 제목에서 가져온다
+titles_from_headings:
+  strip_title: true                # 본문 첫 제목은 지우고 레이아웃 제목만 보여 준다(중복 제목 방지)
+# 원본 디버깅 일지는 '일지' 레이아웃으로 보여 준다
+defaults:
+  - scope: { path: "debug" }
+    values: { layout: log }

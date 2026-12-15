@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'ko' }}">
+<head>{% include head.html %}</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ '/' | relative_url }}">
+        <span class="brand-mark">JG</span>
+        <span class="brand-name">{{ site.title }}</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ '/' | relative_url }}">글 목록</a>
+        <a href="{{ '/' | relative_url }}#logs">원본 일지</a>
+        <a href="https://github.com/{{ site.author }}">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">{{ content }}</main>
+  <footer class="site-footer">
+    <div class="wrap">© {{ 'now' | date: '%Y' }} {{ site.author }} · 테스트로 재현하고, 원인을 찾고, 다시 테스트로 확인합니다.</div>
+  </footer>
+</body>
+</html>

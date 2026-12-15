@@ -5,6 +5,7 @@ date: 2026-12-14 12:00:00 +0900
 categories: debugging
 tags: [Spring Boot, JPA, 동시성, 유니크 제약, RestClient, 타임아웃]
 source_log: debug/2026-12-14.md
+summary: "확인하고 저장하는 코드는 동시에 오면 깨지고, 타임아웃 없는 외부 API는 우리 화면까지 멈춘다. 유니크 제약과 타임아웃·대체 응답으로 고친 기록."
 ---
 
 
