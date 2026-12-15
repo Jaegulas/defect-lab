@@ -8,10 +8,15 @@ import com.academy.defectlab.trip.PlaceView; // 화면 출력용 장소 DTO 클�
 import org.junit.jupiter.api.BeforeEach; // 테스트 전 사전 작업 어노테이션입니다.
 import org.junit.jupiter.api.Test; // 테스트 케이스 지정 어노테이션입니다.
 import org.springframework.beans.factory.annotation.Autowired; // 스프링 빈 자동으로 주입받기 위한 어노테이션입니다.
+import jakarta.persistence.EntityManagerFactory; // Hibernate 통계를 꺼내기 위한 JPA 팩토리입니다.
+import org.hibernate.SessionFactory; // EntityManagerFactory를 Hibernate 고유 타입으로 꺼낼 때 씁니다.
+import org.hibernate.stat.Statistics; // 실행된 SQL 수를 세는 Hibernate 통계 객체입니다.
 import org.springframework.boot.test.context.SpringBootTest; // 스프링 통합 테스트 환경 구동 어노테이션입니다.
 import org.springframework.jdbc.core.JdbcTemplate; // DB 데이터 청소용 유틸리티 클래스입니다.
 import org.springframework.test.context.bean.override.mockito.MockitoBean; // 스프링 빈을 Mockito 가짜(Mock) 객체로 교체/주입하는 어노테이션입니다.
 
+import java.util.ArrayList; // null을 담을 수 있는 리스트입니다(List.of는 null을 거부).
+import java.util.Arrays; // 배열을 리스트로 바꿀 때 씁니다.
 import java.util.List; // 리스트 컬렉션 임포트입니다.
 
 import static org.assertj.core.api.Assertions.assertThat; // AssertJ 단언 라이브러리 static import입니다.
@@ -28,6 +33,7 @@ class Mission8_AiCourseTest { // AI 모델이 존재하지 않는 잘못된 환�
     @Autowired AiCourseService aiCourseService; // 테스트 대상인 AI 코스 추천 서비스 빈을 주입받습니다.
     @Autowired PlaceRepository placeRepository; // 테스트 관광지 저장을 위한 리포지토리 주입입니다.
     @Autowired JdbcTemplate jdbcTemplate; // DB 초기화용 JdbcTemplate 주입입니다.
+    @Autowired EntityManagerFactory emf; // SQL 실행 수를 세기 위한 팩토리 주입입니다.
 
     Long haeundae; // 저장된 해운대 장소의 ID를 담는 변수입니다.
     Long gwangalli; // 저장된 광안리 장소의 ID를 담는 변수입니다.
@@ -49,4 +55,42 @@ class Mission8_AiCourseTest { // AI 모델이 존재하지 않는 잘못된 환�
         System.out.println("[측정] AI 추천 3개 중 화면에 나온 관광지 = " + course.stream().map(PlaceView::name).toList()); // 최종 필터링을 거쳐 반환된 장소 이름들을 콘솔 출력
         assertThat(course).extracting(PlaceView::name).containsExactly("해운대해수욕장", "광안리해수욕장"); // DB에 실제로 존재하는 "해운대해수욕장"과 "광안리해수욕장"만 순서대로 추출되었는지 검증
     } // 테스트 끝
+
+    // ===== 2026-12-15 추가: 실제 AI 응답에서 나올 수 있는 경계 사례 =====
+    // 같은 관광지 반복(해운대 → 광안리 → 해운대)은 왕복 코스라 그대로 보여 주는 것이 규칙이다(12-03 일지, AiCourseLookupTest).
+
+    @Test // AI 응답을 해석하다 번호 자리에 null이 섞이면 500이 아니라 나머지만 보여야 한다
+    void AI_응답에_null_번호가_섞여도_있는_관광지만_보여준다() {
+        given(aiPlanner.recommendPlaceIds(anyString())).willReturn(new ArrayList<>(Arrays.asList(haeundae, null, gwangalli)));
+
+        List<PlaceView> course = aiCourseService.recommend("부산 바다 코스");
+
+        System.out.println("[측정] AI 추천 [해운대, null, 광안리] → 화면 = " + course.stream().map(PlaceView::name).toList());
+        assertThat(course).extracting(PlaceView::name).containsExactly("해운대해수욕장", "광안리해수욕장");
+    }
+
+    @Test // AI가 목록 자체를 null로 주면(응답 해석 실패) 빈 코스여야 한다
+    void AI가_null_목록을_주면_빈_코스를_보여준다() {
+        given(aiPlanner.recommendPlaceIds(anyString())).willReturn(null);
+
+        List<PlaceView> course = aiCourseService.recommend("부산 바다 코스");
+
+        System.out.println("[측정] AI 추천 null → 화면 관광지 수 = " + course.size());
+        assertThat(course).isEmpty();
+    }
+
+    @Test // 정상 동작 확인: 관광지 여러 개를 고를 때 관광지마다 SELECT 하지 않고 IN 쿼리 1번으로 조회한다
+    void AI가_관광지_3개를_고르면_SQL은_1번_실행된다() {
+        Long taejongdae = placeRepository.save(new Place("태종대", "영도구")).getId();
+        given(aiPlanner.recommendPlaceIds(anyString())).willReturn(List.of(haeundae, gwangalli, taejongdae));
+        Statistics stats = emf.unwrap(SessionFactory.class).getStatistics();
+        stats.clear(); // 위의 저장 SQL은 빼고 추천 조회만 센다
+
+        List<PlaceView> course = aiCourseService.recommend("부산 바다 코스");
+
+        long sqlCount = stats.getPrepareStatementCount();
+        System.out.println("[측정] AI 추천 3개 조회 SQL 수 = " + sqlCount + ", 화면 = " + course.stream().map(PlaceView::name).toList());
+        assertThat(sqlCount).isEqualTo(1L);
+        assertThat(course).extracting(PlaceView::name).containsExactly("해운대해수욕장", "광안리해수욕장", "태종대");
+    }
 } // Mission8_AiCourseTest 클래스 끝
