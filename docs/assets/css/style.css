@@ -62,3 +62,8 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .log-list a:hover{background:var(--soft);text-decoration:none}
 .log-list time{flex:0 0 92px;color:var(--muted);font-variant-numeric:tabular-nums}
 .badge{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+/* 모의 면접 */
+.interview-list a{align-items:center}.interview-list span{flex:1}
+.status{font-style:normal;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.status.done{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.interview-body h3{margin-top:28px;padding:12px 16px;background:var(--soft);border-radius:8px;font-size:18px}
