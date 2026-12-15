@@ -5,10 +5,36 @@ layout: default
   <header class="post-header">
     <a class="back" href="{{ '/interview/' | relative_url }}">← 모의 면접 보관함</a>
     <h1>{{ page.title }}</h1>
-    <div class="meta">
-      <span class="badge">{% if page.score %}{{ page.score }}점{% else %}{{ page.status }}{% endif %}</span>
-    </div>
     {% if page.topics.size > 0 %}<ul class="tags">{% for t in page.topics %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
   </header>
   <div class="post-body interview-body">{{ content }}</div>
+  <div class="iv-actions">
+    <button type="button" id="copy-all">내 답 전체 복사</button>
+    <span class="iv-hint">답은 이 브라우저에만 저장돼요. 복사해서 Claude에게 보내면 피드백을 받을 수 있어요.</span>
+  </div>
 </article>
+<script>
+// 문제마다 답 적는 칸을 만들고, 브라우저(localStorage)에 자동 저장한다
+(function () {
+  var key = 'iv:{{ page.url }}:';
+  document.querySelectorAll('.answer-box').forEach(function (box) {
+    var q = box.dataset.q;
+    box.innerHTML = '<label class="answer-label">✍️ 내 답 (Q' + q + ')</label>' +
+      '<textarea rows="5" placeholder="여기에 2~4문장으로 답을 적어 보세요"></textarea>' +
+      '<div class="saved" aria-live="polite"></div>';
+    var ta = box.querySelector('textarea'), saved = box.querySelector('.saved'), t;
+    ta.value = localStorage.getItem(key + q) || '';
+    ta.addEventListener('input', function () {
+      localStorage.setItem(key + q, ta.value);
+      saved.textContent = '저장됨'; clearTimeout(t); t = setTimeout(function () { saved.textContent = ''; }, 1200);
+    });
+  });
+  var btn = document.getElementById('copy-all');
+  btn.addEventListener('click', function () {
+    var text = '{{ page.title }} 내 답\n' + Array.prototype.map.call(document.querySelectorAll('.answer-box'), function (b) {
+      return b.dataset.q + '. ' + (b.querySelector('textarea').value.trim() || '(미작성)');
+    }).join('\n');
+    navigator.clipboard.writeText(text).then(function () { btn.textContent = '복사했어요 ✓'; setTimeout(function () { btn.textContent = '내 답 전체 복사'; }, 1500); });
+  });
+})();
+</script>

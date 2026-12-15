@@ -67,3 +67,22 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .status{font-style:normal;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .status.done{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .interview-body h3{margin-top:28px;padding:12px 16px;background:var(--soft);border-radius:8px;font-size:18px}
+/* 모의 면접: 문제 카드 · 답 칸 · 정답 바 */
+.qa{border:1px solid var(--line);border-radius:12px;padding:4px 20px 18px;margin:0 0 24px;background:var(--card)}
+.interview-body .qa h3{margin:16px 0 10px;padding:0;background:none;font-size:19px}
+.answer-box{margin:14px 0 12px;padding:14px;border:2px dashed var(--accent);border-radius:10px;background:var(--accent-soft)}
+.answer-label{display:block;font-weight:700;font-size:14px;color:var(--accent);margin-bottom:8px}
+.answer-box textarea{width:100%;min-height:110px;resize:vertical;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:15px;line-height:1.6}
+.answer-box textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.saved{height:16px;font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+.model-answer{border-radius:10px;border:1px solid var(--line);overflow:hidden}
+.model-answer summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--soft);font-weight:700;font-size:15px}
+.model-answer summary::-webkit-details-marker{display:none}
+.model-answer summary::after{content:"보기 ▾";font-weight:500;font-size:13px;color:var(--accent);padding:3px 12px;border:1px solid var(--accent);border-radius:999px}
+.model-answer[open] summary::after{content:"접기 ▴"}
+.model-answer[open] summary{border-bottom:1px solid var(--line)}
+.model-answer > *:not(summary){margin-left:16px;margin-right:16px}
+.model-answer ul{padding-top:12px}
+.iv-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px}
+.iv-actions button{font:inherit;font-size:15px;font-weight:700;padding:10px 18px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.iv-hint{color:var(--muted);font-size:14px}
