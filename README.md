@@ -1,30 +1,80 @@
-# defect-lab · Java 디버깅 실습
+<div align="center">
 
-Java 서비스의 동작을 작은 테스트로 재현하고 입력값, 중단점, 검증 결과를 기록합니다.
+# 🐞 defect-lab
 
-- 📝 [디버깅 블로그](https://jaegulas.github.io/defect-lab/): 일지를 문제 → 원인 → 해결 → 테스트 순서로 다시 쓴 글
-- 🎤 [모의 면접 보관함](https://jaegulas.github.io/defect-lab/interview/): 이 저장소 코드로 받은 꼬리 질문과 채점 기록
-- [날짜별 디버깅 일지](https://github.com/Jaegulas/defect-lab/tree/main/docs/debug)
-- [테스트 코드](https://github.com/Jaegulas/defect-lab/tree/main/src/test/java/com/academy/defectlab)
-- [실습 커밋](https://github.com/Jaegulas/defect-lab/commits/main/)
+**Spring Boot 서비스의 결함을 테스트로 재현하고, 원인을 찾아 고치는 디버깅 실습 저장소**
 
-## 블로그 글
+![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4-6DB33F?logo=springboot&logoColor=white)
+![JPA](https://img.shields.io/badge/Spring%20Data%20JPA-59666C?logo=hibernate&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring%20Security-6DB33F?logo=springsecurity&logoColor=white)
+![JUnit5](https://img.shields.io/badge/JUnit-5-25A162?logo=junit5&logoColor=white)
 
-<!-- blog-list: 새 글은 이 목록 맨 위에 추가 -->
-- 2026-12-14 · [동시에 누른 북마크 10개, 5초 멈춘 화면: 경쟁 상태와 외부 API 타임아웃 잡기](https://jaegulas.github.io/defect-lab/2026/12/14/bookmark-race-weather-timeout/)
+[📝 블로그](https://jaegulas.github.io/defect-lab/) · [🎤 모의 면접](https://jaegulas.github.io/defect-lab/interview/) · [📂 디버깅 일지](docs/debug) · [🧪 테스트 코드](src/test/java/com/academy/defectlab)
 
-## 실습 흐름
+</div>
 
-기대 동작을 정하고 테스트로 재현합니다. IntelliJ에서 중단점을 걸어 입력과 중간값을 비교한 뒤, 같은 입력으로 다시 실행해 결과를 확인합니다.
+---
 
-## 실행 방법
+## 📌 이 저장소는
 
-JDK 21을 사용합니다. IntelliJ에서는 Gradle JVM도 JDK 21로 설정합니다.
+매일 한두 가지 결함(동시성, N+1, 보안, 외부 API)을 골라 아래 순서로 연습해요.
 
-~~~powershell
+| 단계 | 하는 일 |
+| :---: | --- |
+| **1. 재현** | 기대 동작을 정하고, 실패하는 테스트로 결함을 드러낸다 |
+| **2. 원인** | IntelliJ 중단점으로 입력과 중간값을 비교해 원인을 찾는다 |
+| **3. 해결** | 최소한의 수정으로 고치고, 경계 사례 테스트를 더한다 |
+| **4. 기록** | 같은 테스트를 2회 실행해 결과를 확인하고 일지·블로그로 남긴다 |
+
+## 🗂️ 디버깅 기록
+
+<!-- debug-records: 새 일지는 표 맨 위에 한 줄 추가. 블로그 글을 올리면 그 날짜의 '블로그' 칸을 링크로 바꾼다 -->
+| 날짜 | 주제 | 분류 | 테스트 | 일지 | 블로그 |
+| :---: | --- | :---: | --- | :---: | :---: |
+| 12-14 | 북마크 동시 중복 저장 · 날씨 API 무한 대기 | 동시성 · 외부 API | `Mission7` `Mission9` | [보기](docs/debug/2026-12-14.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/14/bookmark-race-weather-timeout/) |
+| 12-11 | 리뷰 수정 IDOR · 리뷰 출력 XSS | 보안 | `Mission4` | [보기](docs/debug/2026-12-11.md) | — |
+| 12-09 | 고객 상세 IDOR · 전화번호 원본 노출 | 보안 | `Mission6` | [보기](docs/debug/2026-12-09.md) | — |
+| 12-08 | 쿠폰 동시 사용 시 중복 사용 | 동시성 | `Mission5` | [보기](docs/debug/2026-12-08.md) | — |
+| 12-07 | 맛집 목록 조회 SQL 실행 횟수 (N+1) | 성능 | `Mission1` | [보기](docs/debug/2026-12-07.md) | — |
+| 12-04 | 포인트 동시 사용 시 갱신 손실 | 동시성 | `Mission3` | [보기](docs/debug/2026-12-04.md) | — |
+| 12-03 | 추천 관광지 누락 처리 | 예외 처리 | `AiCourseLookupTest` | [보기](docs/debug/2026-12-03.md) | — |
+| 12-02 | AI 여행 코스 관광지 조회 | 조회 | `AiCourseLookupTest` | [보기](docs/debug/2026-12-02.md) | — |
+
+## 🚀 실행 방법
+
+**JDK 21**이 필요해요. IntelliJ에서는 *Settings → Gradle → Gradle JVM*도 JDK 21로 맞춰 주세요.
+
+```powershell
 git clone https://github.com/Jaegulas/defect-lab.git
 cd defect-lab
-.\gradlew.bat test
-~~~
+.\gradlew.bat test          # Windows
+```
 
-macOS와 Linux에서는 `bash gradlew test`를 실행합니다.
+```bash
+bash gradlew test           # macOS · Linux
+```
+
+특정 결함만 확인하려면 테스트 이름으로 골라 실행해요.
+
+```powershell
+.\gradlew.bat cleanTest test --tests "*Mission7*"
+```
+
+## 📁 폴더 구조
+
+```text
+defect-lab
+├─ src/main/java/com/academy/defectlab
+│  ├─ store/    맛집 · 찜 (N+1, 동시성)
+│  ├─ trip/     관광지 · 북마크 · 날씨 · AI 코스
+│  ├─ crm/      매장 고객 · 쿠폰 (IDOR, 동시성)
+│  ├─ review/   리뷰 (IDOR, XSS)
+│  └─ member/   회원 · 로그인
+├─ src/test/java/...   Mission1~9 결함 재현 테스트
+└─ docs/
+   ├─ debug/      날짜별 디버깅 일지 (원본)
+   ├─ _posts/     블로그 글
+   └─ interview/  모의 면접 문항
+```
