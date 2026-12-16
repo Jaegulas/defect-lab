@@ -41,7 +41,7 @@
 | 12-07 | 맛집 목록 조회 SQL 실행 횟수 (N+1) | 성능 | `Mission1` | [보기](docs/debug/2026-12-07.md) | — |
 | 12-04 | 포인트 동시 사용 시 갱신 손실 | 동시성 | `Mission3` | [보기](docs/debug/2026-12-04.md) | — |
 | 12-03 | 추천 관광지 누락 처리 | 예외 처리 | `AiCourseLookupTest` | [보기](docs/debug/2026-12-03.md) | — |
-| 12-02 | AI 여행 코스 관광지 조회 | 조회 | `AiCourseLookupTest` | [보기](docs/debug/2026-12-02.md) | — |
+| 12-02 | AI 여행 코스 관광지 조회 | 조회 | `AiCourseLookupTest` | [보기](docs/debug/2026-12-02.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/02/ai-course-batch-lookup/) |
 
 ## 🚀 실행 방법
 
