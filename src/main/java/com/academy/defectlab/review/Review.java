@@ -38,8 +38,19 @@ public class Review {
         this.rating = rating;
     }
 
+    private static final int MAX_CONTENT_LENGTH = 1000; // @Column(length = 1000)과 같은 값
+
     public void edit(String content) {
-        this.content = content;
+        // 빈 내용·1000자 초과는 DB까지 가기 전에 입력 검증으로 거절한다
+        // (초과분을 그대로 두면 커밋 시점에 MySQL이 DataIntegrityViolationException → 500)
+        String trimmed = content == null ? "" : content.strip();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException("리뷰 내용을 입력해 주세요");
+        }
+        if (trimmed.length() > MAX_CONTENT_LENGTH) {
+            throw new IllegalArgumentException("리뷰는 " + MAX_CONTENT_LENGTH + "자까지 쓸 수 있습니다");
+        }
+        this.content = trimmed;
         // 커밋 시점에 변경 감지로 update review set content=? 실행
     }
 }
