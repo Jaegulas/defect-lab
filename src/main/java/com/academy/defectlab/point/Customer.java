@@ -37,6 +37,10 @@ public class Customer {
     }
 
     public void usePoint(int amount) {
+        // 0·음수 금액은 거절: 음수를 빼면 포인트가 오히려 늘어나기 때문
+        if (amount <= 0) {
+            throw new IllegalArgumentException("사용 포인트는 1 이상이어야 합니다");
+        }
         if (this.point < amount) {
             throw new IllegalStateException("포인트가 부족합니다");
         }
