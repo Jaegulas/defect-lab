@@ -14,6 +14,10 @@ layout: default
       <div class="meta">
         <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
         {% assign words = post.content | strip_html | size %}<span>· {{ words | divided_by: 500 | plus: 1 }}분 읽기</span>
+        {%- comment -%} 글 날짜(게시일)와 원본 일지 날짜가 다르면 원본 날짜를 함께 보여 준다 {%- endcomment -%}
+        {% assign src = post.source_log | remove: 'debug/' | remove: '.md' | replace: '-', '.' %}
+        {% assign pub = post.date | date: '%Y.%m.%d' %}
+        {% if src != '' and src != pub %}<span class="src-log">원본 일지 {{ src }}</span>{% endif %}
       </div>
       <h2>{{ post.title }}</h2>
       <p class="excerpt">{{ post.summary | default: post.excerpt | strip_html | truncate: 140 }}</p>
