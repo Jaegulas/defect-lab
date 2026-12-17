@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "AI가 없는 관광지를 추천하면? 누락된 번호를 건너뛰면서 코스 순서 지키기"
-date: 2026-12-17 00:00:00 +0900
+date: 2026-12-16 00:01:00 +0900
 categories: debugging
 tags: [Spring Data JPA, 회귀 테스트, Mockito, AI 연동, 정상 동작 확인]
 summary: "AI 추천 번호 중 DB에 없는 것이 섞이거나 전부 없을 때도 코스가 깨지지 않는지 테스트로 확인했다. 코드는 그대로 두고 회귀 테스트만 보강한 날의 기록."
