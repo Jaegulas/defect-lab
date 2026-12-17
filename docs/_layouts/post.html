@@ -7,7 +7,7 @@ layout: default
     <h1>{{ page.title }}</h1>
     <div class="meta">
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time>
-      {% if page.source_log %}<span>· <a href="{{ site.repo_url }}/blob/main/docs/{{ page.source_log }}">원본 일지</a></span>{% endif %}
+      {% if page.source_log %}<span>· <a href="{{ site.repo_url }}/blob/main/docs/{{ page.source_log }}">원본 일지 {{ page.source_log | remove: "debug/" | remove: ".md" }}</a></span>{% endif %}
     </div>
     {% if page.tags.size > 0 %}<ul class="tags">{% for t in page.tags %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
   </header>

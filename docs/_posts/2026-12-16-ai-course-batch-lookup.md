@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "추천 관광지마다 DB를 따로 부르던 코드를 한 번 조회로: AI 코스 일괄 조회와 순서 지키기"
-date: 2026-12-02 00:00:00 +0900
+date: 2026-12-16 00:00:00 +0900
 categories: debugging
 tags: [Spring Data JPA, findAllById, Mockito, 단위 테스트, 조회 최적화]
 summary: "AI가 준 관광지 번호마다 저장소를 따로 부르던 코드를 findAllById 한 번으로 바꾸고, DB가 돌려주는 순서와 상관없이 추천 순서와 반복 방문을 지킨 기록."
