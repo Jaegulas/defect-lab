@@ -33,6 +33,7 @@
 <!-- debug-records: 새 일지는 표 맨 위에 한 줄 추가. 블로그 글을 올리면 그 날짜의 '블로그' 칸을 링크로 바꾼다 -->
 | 날짜 | 주제 | 분류 | 테스트 | 일지 | 블로그 |
 | :---: | --- | :---: | --- | :---: | :---: |
+| 12-17 | 포인트 사용 금액 0·음수 검증 | 입력 검증 | `PointAmountValidationTest` | [보기](docs/debug/2026-12-17.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/17/point-amount-validation/) |
 | 12-15 | AI 코스 추천 null 응답 · 경계 사례 | 예외 처리 | `Mission8` | [보기](docs/debug/2026-12-15.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/15/ai-course-null-response/) |
 | 12-14 | 북마크 동시 중복 저장 · 날씨 API 무한 대기 | 동시성 · 외부 API | `Mission7` `Mission9` | [보기](docs/debug/2026-12-14.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/14/bookmark-race-weather-timeout/) |
 | 12-11 | 리뷰 수정 IDOR · 리뷰 출력 XSS | 보안 | `Mission4` | [보기](docs/debug/2026-12-11.md) | — |
