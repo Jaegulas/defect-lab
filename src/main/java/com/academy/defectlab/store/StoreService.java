@@ -28,7 +28,7 @@ public class StoreService {
 
     public Store findStore(Long storeId) {
         return storeRepository.findById(storeId)
-                .orElseThrow(() -> new IllegalArgumentException("맛집이 없습니다"));
+                .orElseThrow(() -> new StoreNotFoundException(storeId));
     }
 
     @Transactional
@@ -39,7 +39,7 @@ public class StoreService {
             throw new IllegalStateException("이미 찜한 맛집입니다");
         }
         if (storeRepository.increaseZzimCount(storeId) == 0) {
-            throw new IllegalArgumentException("맛집이 없습니다");
+            throw new StoreNotFoundException(storeId);
         }
         // 찜 수 +1을 먼저 실행한다. 이 update가 store 행을 잠그므로 같은 맛집의 찜 요청은 여기서 한 줄로 선다
         Store store = storeRepository.getReferenceById(storeId);
