@@ -20,8 +20,11 @@ public class BookmarkService {
         if (bookmarkRepository.existsByMemberIdAndPlaceId(memberId, placeId)) {
             throw new IllegalStateException("이미 북마크한 관광지입니다");
         }
+        Place place = placeRepository.findById(placeId)
+                .orElseThrow(() -> new PlaceNotFoundException(placeId));
+        // 기존: getReferenceById는 존재 확인 없이 프록시만 만든다 → 없는 관광지면 insert 때 외래키 위반
+        //       → 컨트롤러가 DataIntegrityViolationException을 '이미 북마크함'으로 안내했다
         Member member = memberRepository.getReferenceById(memberId);
-        Place place = placeRepository.getReferenceById(placeId);
         bookmarkRepository.save(new Bookmark(member, place));
     }
 }
