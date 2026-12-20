@@ -33,6 +33,7 @@
 <!-- debug-records: 새 일지는 표 맨 위에 한 줄 추가. 블로그 글을 올리면 그 날짜의 '블로그' 칸을 링크로 바꾼다 -->
 | 날짜 | 주제 | 분류 | 테스트 | 일지 | 블로그 |
 | :---: | --- | :---: | --- | :---: | :---: |
+| 12-20 | 날씨 API 빈 성공 응답 처리 | 외부 API | `WeatherEmptyResponseTest` | [보기](docs/debug/2026-12-20.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/20/weather-empty-response/) |
 | 12-19 | 없는 관광지 북마크 안내 오류 · 404 | 예외 처리 | `BookmarkMissingPlaceTest` | [보기](docs/debug/2026-12-19.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/19/bookmark-missing-place/) |
 | 12-18 | 없는 맛집 번호 요청 404 처리 | 예외 처리 | `StoreNotFoundTest` | [보기](docs/debug/2026-12-18.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/18/store-not-found-404/) |
 | 12-17 | 포인트 사용 금액 0·음수 검증 | 입력 검증 | `PointAmountValidationTest` | [보기](docs/debug/2026-12-17.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/17/point-amount-validation/) |
