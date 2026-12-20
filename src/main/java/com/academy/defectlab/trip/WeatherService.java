@@ -40,9 +40,16 @@ public class WeatherService {
     public String today() {
         // TripController.places()에서 호출 → 화면 위쪽에 날씨 문장으로 표시
         try {
-            return restClient.get()
+            String body = restClient.get()
                     .retrieve()
                     .body(String.class);
+            // 성공 코드(200·204)여도 본문이 비어 있을 수 있다 → body()가 null 또는 공백을 돌려준다
+            if (body == null || body.isBlank()) {
+                log.warn("날씨 API 응답 본문이 비어 있음");
+                return FALLBACK;
+            }
+            return body.strip();
+            // 앞뒤 공백·줄바꿈은 화면에 의미가 없어 지운다
         } catch (RestClientException e) {
             // 시간 초과(ResourceAccessException), 연결 거부, 4xx/5xx 응답 모두 RestClientException 계열이다
             // 날씨 하나 때문에 관광지 목록 화면 전체가 500으로 깨지지 않게 안내 문구로 바꾼다
