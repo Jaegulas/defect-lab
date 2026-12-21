@@ -22,12 +22,13 @@ public class Review {
 
     private int rating;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    // 기존: fetch 생략 → @ManyToOne 기본값 EAGER. 리뷰를 조회할 때마다 맛집·작성자를 따로 select했다
     @JoinColumn(name = "store_id")
     // review 테이블의 store_id 컬럼이 외래키. 이 필드가 연관관계의 주인
     private Store store;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
     private Member writer;
 
