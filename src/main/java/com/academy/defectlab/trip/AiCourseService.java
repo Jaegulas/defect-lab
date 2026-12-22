@@ -2,7 +2,6 @@ package com.academy.defectlab.trip;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
@@ -11,7 +10,8 @@ import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+// 클래스 단위 @Transactional을 두지 않는다 (기존: readOnly 트랜잭션 안에서 AI를 호출 → AI를 기다리는 동안 DB 커넥션을 붙잡았다)
+// AI 호출은 트랜잭션 밖에서 하고, DB 조회(findAllById)는 SimpleJpaRepository의 자체 읽기 전용 트랜잭션에서 짧게 끝난다
 public class AiCourseService {
 
     private final AiPlanner aiPlanner;
