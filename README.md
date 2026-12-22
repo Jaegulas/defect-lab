@@ -33,6 +33,7 @@
 <!-- debug-records: 새 일지는 표 맨 위에 한 줄 추가. 블로그 글을 올리면 그 날짜의 '블로그' 칸을 링크로 바꾼다 -->
 | 날짜 | 주제 | 분류 | 테스트 | 일지 | 블로그 |
 | :---: | --- | :---: | --- | :---: | :---: |
+| 12-22 | AI 호출 중 DB 커넥션 점유 (트랜잭션 경계) | 트랜잭션 · 외부 API | `AiCallTransactionBoundaryTest` | [보기](docs/debug/2026-12-22.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/22/ai-call-outside-transaction/) |
 | 12-21 | 리뷰 목록 @ManyToOne EAGER N+1 | 성능 · JPA | `ReviewListQueryCountTest` | [보기](docs/debug/2026-12-21.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/21/review-eager-n-plus-one/) |
 | 12-20 | 날씨 API 빈 성공 응답 처리 | 외부 API | `WeatherEmptyResponseTest` | [보기](docs/debug/2026-12-20.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/20/weather-empty-response/) |
 | 12-19 | 없는 관광지 북마크 안내 오류 · 404 | 예외 처리 | `BookmarkMissingPlaceTest` | [보기](docs/debug/2026-12-19.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/19/bookmark-missing-place/) |
