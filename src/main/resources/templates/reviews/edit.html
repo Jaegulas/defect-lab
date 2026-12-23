@@ -8,6 +8,8 @@
 </head>
 <body class="container py-4">
   <h1 class="h5">리뷰 수정</h1>
+  <div class="alert alert-danger py-2" th:if="${error}" th:text="${error}">오류</div>
+  <!-- th:if: ReviewController.edit()이 입력 검증에 실패해 addFlashAttribute("error", ...)로 남긴 값이 있을 때만 그린다 -->
   <form th:action="@{/reviews/{id}/edit(id=${review.id})}" method="post">
     <!-- th:action: POST /reviews/{id}/edit 주소 + _csrf 숨은 칸 → ReviewController.edit()으로 전달
          ${review}: ReviewController.editForm()이 model.addAttribute("review", ...)로 담은 ReviewView -->
