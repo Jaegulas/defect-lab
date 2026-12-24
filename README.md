@@ -33,6 +33,7 @@
 <!-- debug-records: 새 일지는 표 맨 위에 한 줄 추가. 블로그 글을 올리면 그 날짜의 '블로그' 칸을 링크로 바꾼다 -->
 | 날짜 | 주제 | 분류 | 테스트 | 일지 | 블로그 |
 | :---: | --- | :---: | --- | :---: | :---: |
+| 12-24 | 고객 목록 매장별 추가 조회 (조건용 join ≠ fetch join) | 성능 · JPA | `CustomerListQueryCountTest` | [보기](docs/debug/2026-12-24.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/24/customer-list-fetch-join/) |
 | 12-23 | 리뷰 수정 입력 검증 실패가 오류 화면으로 | 예외 처리 · 화면 | `ReviewEditInvalidInputTest` | [보기](docs/debug/2026-12-23.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/23/review-edit-validation-feedback/) |
 | 12-22 | AI 호출 중 DB 커넥션 점유 (트랜잭션 경계) | 트랜잭션 · 외부 API | `AiCallTransactionBoundaryTest` | [보기](docs/debug/2026-12-22.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/22/ai-call-outside-transaction/) |
 | 12-21 | 리뷰 목록 @ManyToOne EAGER N+1 | 성능 · JPA | `ReviewListQueryCountTest` | [보기](docs/debug/2026-12-21.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/21/review-eager-n-plus-one/) |
