@@ -11,8 +11,11 @@ import java.util.Optional;
 
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
-    List<Customer> findByShopOwnerIdOrderByIdAsc(Long ownerId);
-    // 메서드 이름을 PartTreeJpaQuery 객체가 해석 → customer.shop.owner.id = ? 조건으로 shop과 join 해서 조회
+    @Query("select c from Customer c join fetch c.shop s where s.owner.id = :ownerId order by c.id asc")
+    List<Customer> findByShopOwnerIdOrderByIdAsc(@Param("ownerId") Long ownerId);
+    // 기존: 메서드 이름 쿼리 → shop과 join 하지만 '조건용'일 뿐 shop을 가져오지 않았다
+    //       → 화면에서 매장 이름(c.getShop().getName())을 꺼낼 때 매장마다 select가 1번씩 더 나갔다 (매장 3곳 → SQL 4번)
+    // join fetch: 같은 join으로 shop까지 함께 읽어 SQL 1번. 고객 1명당 매장은 1곳(@ManyToOne)이라 행 수가 늘지 않는다
 
     Optional<Customer> findByIdAndShopOwnerId(Long id, Long ownerId);
     // customer.id = ? and customer.shop.owner.id = ? → 내 매장 고객일 때만 결과가 있다 (고객 상세 권한 확인용)
