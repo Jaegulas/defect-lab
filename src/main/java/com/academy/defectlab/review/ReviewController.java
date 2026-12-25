@@ -44,6 +44,9 @@ public class ReviewController {
             // 사용자가 고칠 수 있는 입력 실수이므로 수정 화면으로 돌려보내고 이유를 한 번만(flash) 보여 준다
             // 트랜잭션은 ReviewService.edit()에서 이미 롤백됐으므로 DB의 원래 내용은 그대로다
             redirectAttributes.addFlashAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("content", content);
+            // 사용자가 방금 친 내용도 한 번만 넘긴다 → 수정 화면 입력 칸에 그대로 채워 긴 글을 다시 쓰지 않게 한다
+            // (기존: error만 넘겨서 입력 칸에는 DB의 원래 내용이 다시 채워졌다)
             return "redirect:/reviews/" + id + "/edit";
         }
     }

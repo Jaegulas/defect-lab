@@ -13,9 +13,9 @@
   <form th:action="@{/reviews/{id}/edit(id=${review.id})}" method="post">
     <!-- th:action: POST /reviews/{id}/edit 주소 + _csrf 숨은 칸 → ReviewController.edit()으로 전달
          ${review}: ReviewController.editForm()이 model.addAttribute("review", ...)로 담은 ReviewView -->
-    <textarea name="content" class="form-control mb-2" rows="4" th:text="${review.content}"></textarea>
+    <textarea name="content" class="form-control mb-2" rows="4" th:text="${content != null ? content : review.content}"></textarea>
     <!-- name="content": 제출 시 ReviewController.edit()의 @RequestParam String content 로 들어간다
-         th:text: 기존 리뷰 내용을 글자로 채워 둔다 -->
+         th:text: 저장 실패로 되돌아왔으면 방금 친 내용(flash "content"), 아니면 기존 리뷰 내용을 글자로 채워 둔다 -->
     <button class="btn btn-primary btn-sm">저장</button>
     <a th:href="@{/stores/{id}(id=${review.storeId})}" class="btn btn-link btn-sm">취소</a>
   </form>
