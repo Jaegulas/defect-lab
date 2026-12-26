@@ -45,7 +45,8 @@ public class Review {
         // 빈 내용·1000자 초과는 DB까지 가기 전에 입력 검증으로 거절한다
         // (초과분을 그대로 두면 커밋 시점에 MySQL이 DataIntegrityViolationException → 500)
         String trimmed = content == null ? "" : content.strip();
-        if (trimmed.isEmpty()) {
+        if (!hasVisibleCharacter(trimmed)) {
+            // 기존: trimmed.isEmpty()만 봤다 → strip()이 공백으로 보지 않는 NBSP·폭 없는 공백·한글 채움 문자만 있으면 빈 리뷰가 저장됐다
             throw new IllegalArgumentException("리뷰 내용을 입력해 주세요");
         }
         if (trimmed.length() > MAX_CONTENT_LENGTH) {
@@ -53,5 +54,19 @@ public class Review {
         }
         this.content = trimmed;
         // 커밋 시점에 변경 감지로 update review set content=? 실행
+    }
+
+    // 화면에 보이는 글자가 하나라도 있으면 true
+    private static boolean hasVisibleCharacter(String text) {
+        return text.codePoints().anyMatch(cp -> !isInvisible(cp));
+    }
+
+    // 보이지 않는 문자: 공백류(Character.isWhitespace·isSpaceChar → NBSP 포함),
+    // 서식 문자(FORMAT → 폭 없는 공백 U+200B, BOM U+FEFF 등), 한글 채움 문자(ㅤ U+3164 등은 '글자' 분류라 따로 적는다)
+    private static boolean isInvisible(int cp) {
+        return Character.isWhitespace(cp)
+                || Character.isSpaceChar(cp)
+                || Character.getType(cp) == Character.FORMAT
+                || cp == 0x3164 || cp == 0x115F || cp == 0x1160 || cp == 0xFFA0;
     }
 }
