@@ -49,7 +49,9 @@ public class Review {
             // 기존: trimmed.isEmpty()만 봤다 → strip()이 공백으로 보지 않는 NBSP·폭 없는 공백·한글 채움 문자만 있으면 빈 리뷰가 저장됐다
             throw new IllegalArgumentException("리뷰 내용을 입력해 주세요");
         }
-        if (trimmed.length() > MAX_CONTENT_LENGTH) {
+        if (trimmed.codePointCount(0, trimmed.length()) > MAX_CONTENT_LENGTH) {
+            // 기존: trimmed.length() → UTF-16 칸 수라 이모지 하나를 2자로 셌다 (이모지 600개 = 1200 → 거절)
+            // DB의 VARCHAR(1000)(utf8mb4)은 글자(코드 포인트) 수로 세므로 같은 기준으로 맞춘다
             throw new IllegalArgumentException("리뷰는 " + MAX_CONTENT_LENGTH + "자까지 쓸 수 있습니다");
         }
         this.content = trimmed;
