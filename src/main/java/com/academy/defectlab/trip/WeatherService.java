@@ -39,7 +39,7 @@ public class WeatherService {
                 .requestFactory(requestFactory)
                 .messageConverters(converters -> converters.add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8)))
                 // 기존: 기본 StringHttpMessageConverter는 Content-Type에 charset이 없으면 ISO-8859-1로 읽었다
-                //       → "text/plain"으로 온 UTF-8 한글 "맑음 22℃"가 "ë§‘ìŒ 22â„ƒ"로 깨졌다
+                //       → "text/plain"으로 온 UTF-8 한글 "맑음 22℃"가 "ë§\u0091ì\u009d\u008c 22â\u0084\u0083"로 깨졌다
                 // UTF-8을 기본으로 쓰는 변환기를 맨 앞에 둔다 (charset이 적혀 있으면 그 값을 그대로 따른다)
                 .build();
         // RestClient: 다른 서버에 HTTP 요청을 보내는 객체
