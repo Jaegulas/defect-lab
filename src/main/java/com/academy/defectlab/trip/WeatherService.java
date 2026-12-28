@@ -2,11 +2,15 @@ package com.academy.defectlab.trip;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 @Slf4j
@@ -33,6 +37,10 @@ public class WeatherService {
         this.restClient = RestClient.builder()
                 .baseUrl(weatherUrl)
                 .requestFactory(requestFactory)
+                .messageConverters(converters -> converters.add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8)))
+                // 기존: 기본 StringHttpMessageConverter는 Content-Type에 charset이 없으면 ISO-8859-1로 읽었다
+                //       → "text/plain"으로 온 UTF-8 한글 "맑음 22℃"가 "ë§‘ìŒ 22â„ƒ"로 깨졌다
+                // UTF-8을 기본으로 쓰는 변환기를 맨 앞에 둔다 (charset이 적혀 있으면 그 값을 그대로 따른다)
                 .build();
         // RestClient: 다른 서버에 HTTP 요청을 보내는 객체
     }
@@ -40,9 +48,17 @@ public class WeatherService {
     public String today() {
         // TripController.places()에서 호출 → 화면 위쪽에 날씨 문장으로 표시
         try {
-            String body = restClient.get()
+            ResponseEntity<String> response = restClient.get()
+                    .accept(MediaType.TEXT_PLAIN)
                     .retrieve()
-                    .body(String.class);
+                    .toEntity(String.class);
+            MediaType contentType = response.getHeaders().getContentType();
+            if (contentType != null && !MediaType.TEXT_PLAIN.isCompatibleWith(contentType)) {
+                // 기존: 형식을 보지 않고 본문을 그대로 썼다 → 점검 중 HTML 페이지(200, text/html)의 소스가 날씨 칸에 나왔다
+                log.warn("날씨 API 응답 형식이 text/plain이 아님: {}", contentType);
+                return FALLBACK;
+            }
+            String body = response.getBody();
             // 성공 코드(200·204)여도 본문이 비어 있을 수 있다 → body()가 null 또는 공백을 돌려준다
             if (body == null || body.isBlank()) {
                 log.warn("날씨 API 응답 본문이 비어 있음");
