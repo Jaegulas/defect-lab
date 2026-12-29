@@ -33,6 +33,7 @@
 <!-- debug-records: 새 일지는 표 맨 위에 한 줄 추가. 블로그 글을 올리면 그 날짜의 '블로그' 칸을 링크로 바꾼다 -->
 | 날짜 | 주제 | 분류 | 테스트 | 일지 | 블로그 |
 | :---: | --- | :---: | --- | :---: | :---: |
+| 12-29 | 로그인 후 원래 화면 대신 항상 맛집 목록 (SavedRequest 무시) | 보안 설정 | `LoginRedirectTest` | [보기](docs/debug/2026-12-29.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/29/login-saved-request/) |
 | 12-28 | 날씨 API 한글 깨짐·HTML 노출 (Content-Type·charset) | 외부 API | `WeatherContentTypeTest` | [보기](docs/debug/2026-12-28.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/28/weather-content-type/) |
 | 12-27 | 이모지 섞인 리뷰가 1000자 초과로 거절 (길이 단위) | 입력 검증 · 유니코드 | `ReviewContentLengthUnitTest` | [보기](docs/debug/2026-12-27.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/27/review-length-code-points/) |
 | 12-26 | 보이지 않는 문자만 있는 리뷰 저장 | 입력 검증 · 유니코드 | `ReviewInvisibleContentTest` | [보기](docs/debug/2026-12-26.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/26/review-invisible-characters/) |
