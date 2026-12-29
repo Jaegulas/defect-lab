@@ -19,7 +19,10 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 // AuthorizationFilter 객체가 모든 주소에 대해 로그인 여부를 검사한다
                 .formLogin(form -> form
-                        .defaultSuccessUrl("/stores", true)
+                        // 두 번째 인자(alwaysUse)를 빼면 SavedRequestAwareAuthenticationSuccessHandler 객체가
+                        // 세션에 저장된 "원래 가려던 GET 요청"으로 돌려보낸다. 저장된 요청이 없을 때만 /stores로 간다
+                        // (저장되는 주소는 서버가 직접 받은 우리 앱 주소뿐이라 외부 주소로 튕기는 open redirect 걱정은 없다)
+                        .defaultSuccessUrl("/stores")
                         .permitAll())
                 // 로그인 화면은 DefaultLoginPageGeneratingFilter 객체가 /login 에서 만들어 준다
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout"));
