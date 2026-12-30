@@ -14,6 +14,10 @@ import java.util.Objects;
 // AI 호출은 트랜잭션 밖에서 하고, DB 조회(findAllById)는 SimpleJpaRepository의 자체 읽기 전용 트랜잭션에서 짧게 끝난다
 public class AiCourseService {
 
+    // 1일 코스로 보여 줄 최대 관광지 수. AI 응답은 믿을 수 없는 외부 입력이라 개수에 상한을 둔다
+    // (10은 "하루에 둘러볼 수 있는 곳" 기준으로 정한 실습용 값이다)
+    static final int MAX_STOPS = 10;
+
     private final AiPlanner aiPlanner;
     private final PlaceRepository placeRepository;
 
@@ -26,6 +30,7 @@ public class AiCourseService {
         }
         List<Long> ids = aiIds.stream()
                 .filter(Objects::nonNull)
+                .limit(MAX_STOPS) // AI가 수천 개를 돌려줘도 앞에서부터 10개만 쓴다 → DB IN 조건도 최대 10개
                 .toList();
         // null 번호만 버린다. 같은 관광지 반복(해운대 → 광안리 → 해운대)은 왕복 코스라 그대로 둔다
         if (ids.isEmpty()) {
