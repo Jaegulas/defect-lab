@@ -44,7 +44,9 @@ public class Review {
     public void edit(String content) {
         // 빈 내용·1000자 초과는 DB까지 가기 전에 입력 검증으로 거절한다
         // (초과분을 그대로 두면 커밋 시점에 MySQL이 DataIntegrityViolationException → 500)
-        String trimmed = content == null ? "" : content.strip();
+        // 브라우저는 textarea 줄바꿈을 \r\n(2글자)으로 보낸다. 화면에서 보이는 대로 1글자(\n)로 맞춘 뒤 세고 저장한다
+        String normalized = content == null ? "" : content.replace("\r\n", "\n").replace('\r', '\n');
+        String trimmed = normalized.strip();
         if (!hasVisibleCharacter(trimmed)) {
             // 기존: trimmed.isEmpty()만 봤다 → strip()이 공백으로 보지 않는 NBSP·폭 없는 공백·한글 채움 문자만 있으면 빈 리뷰가 저장됐다
             throw new IllegalArgumentException("리뷰 내용을 입력해 주세요");
