@@ -33,6 +33,7 @@
 <!-- debug-records: 새 일지는 표 맨 위에 한 줄 추가. 블로그 글을 올리면 그 날짜의 '블로그' 칸을 링크로 바꾼다 -->
 | 날짜 | 주제 | 분류 | 테스트 | 일지 | 블로그 |
 | :---: | --- | :---: | --- | :---: | :---: |
+| 01-01 | 여러 줄 리뷰가 상세 화면에서 한 줄로 보임 (white-space) | 화면 | `ReviewLineBreakDisplayTest` | [보기](docs/debug/2027-01-01.md) | [읽기](https://jaegulas.github.io/defect-lab/2027/01/01/review-linebreak-display/) |
 | 12-31 | 줄바꿈 있는 리뷰가 1000자 전에 거절 (CRLF 2글자) | 입력 검증 | `ReviewLineBreakLengthTest` | [보기](docs/debug/2026-12-31.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/31/review-crlf-length/) |
 | 12-30 | AI 추천 코스 개수 상한 없음 (5000곳 조회·표시) | 외부 입력 검증 | `AiCourseSizeLimitTest` | [보기](docs/debug/2026-12-30.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/30/ai-course-size-limit/) |
 | 12-29 | 로그인 후 원래 화면 대신 항상 맛집 목록 (SavedRequest 무시) | 보안 설정 | `LoginRedirectTest` | [보기](docs/debug/2026-12-29.md) | [읽기](https://jaegulas.github.io/defect-lab/2026/12/29/login-saved-request/) |
