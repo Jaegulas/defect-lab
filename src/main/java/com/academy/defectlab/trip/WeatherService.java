@@ -1,6 +1,7 @@
 package com.academy.defectlab.trip;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.Duration;
 
 @Slf4j
@@ -26,9 +29,27 @@ public class WeatherService {
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(1);
     // 접속 후 응답 본문을 기다리는 최대 시간. 날씨는 화면 위쪽 부가 정보라 1초 넘게 붙잡지 않는다
 
-    private final RestClient restClient;
+    // 같은 날씨를 다시 쓰는 시간. "오늘 날씨"는 몇 분 사이에 바뀌지 않는다고 보고 정한 실습용 값이다
+    static final Duration CACHE_TTL = Duration.ofMinutes(10);
 
+    private final RestClient restClient;
+    private final Clock clock;        // 테스트에서 시간을 앞당길 수 있게 주입한다
+    private final Duration cacheTtl;
+
+    /** 마지막으로 성공한 날씨와 받은 시각. 여러 요청 스레드가 함께 읽으므로 volatile로 둔다 */
+    private record Cached(String weather, Instant fetchedAt) {
+    }
+
+    private volatile Cached cached;
+
+    @Autowired // 생성자가 두 개라 스프링이 쓸 생성자를 알려 준다
     public WeatherService(@Value("${app.weather.url}") String weatherUrl) {
+        this(weatherUrl, Clock.systemDefaultZone(), CACHE_TTL);
+    }
+
+    WeatherService(String weatherUrl, Clock clock, Duration cacheTtl) {
+        this.clock = clock;
+        this.cacheTtl = cacheTtl;
         // application.yml의 app.weather.url 값을 StandardEnvironment 객체가 찾아 넣는다
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(CONNECT_TIMEOUT);
@@ -47,6 +68,20 @@ public class WeatherService {
 
     public String today() {
         // TripController.places()에서 호출 → 화면 위쪽에 날씨 문장으로 표시
+        // 기억해 둔 날씨가 아직 유효하면 외부 API를 부르지 않는다
+        Cached c = cached;
+        Instant now = clock.instant();
+        if (c != null && now.isBefore(c.fetchedAt().plus(cacheTtl))) {
+            return c.weather();
+        }
+        String weather = fetch();
+        if (!FALLBACK.equals(weather)) {
+            cached = new Cached(weather, now);   // 성공한 결과만 기억한다. 실패(안내 문구)는 다음 요청에서 다시 시도
+        }
+        return weather;
+    }
+
+    private String fetch() {
         try {
             ResponseEntity<String> response = restClient.get()
                     .accept(MediaType.TEXT_PLAIN)

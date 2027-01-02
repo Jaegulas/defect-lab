@@ -10,6 +10,10 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -76,5 +80,31 @@ class WeatherCallCountTest {
 
         assertThat(first).isEqualTo(WeatherService.FALLBACK);
         assertThat(second).isEqualTo("맑음 22℃");
+    }
+
+    @Test // 경계: 10분이 지나면 다시 부른다 (9분 59초엔 그대로)
+    void 기억한_지_10분이_지나면_다시_부른다() {
+        MutableClock clock = new MutableClock();
+        WeatherService weather = new WeatherService(url, clock, WeatherService.CACHE_TTL);
+
+        weather.today();                                   // 1번째 호출
+        clock.advance(Duration.ofMinutes(9).plusSeconds(59));
+        weather.today();                                   // 아직 기억 → 호출 없음
+        int before = calls.get();
+        clock.advance(Duration.ofSeconds(1));              // 딱 10분
+        weather.today();                                   // 다시 호출
+        System.out.println("[측정] 9분 59초까지 호출 " + before + "번, 10분 뒤 호출 " + calls.get() + "번");
+
+        assertThat(before).isEqualTo(1);
+        assertThat(calls.get()).isEqualTo(2);
+    }
+
+    /** 테스트에서 시간을 앞당길 수 있는 시계 */
+    static class MutableClock extends Clock {
+        private Instant now = Instant.parse("2027-01-02T01:00:00Z");
+        void advance(Duration d) { now = now.plus(d); }
+        @Override public ZoneId getZone() { return ZoneId.of("Asia/Seoul"); }
+        @Override public Clock withZone(ZoneId zone) { return this; }
+        @Override public Instant instant() { return now; }
     }
 }
